@@ -27,3 +27,7 @@ as -I include tests/test_coro.s -o build/test_coro.o
 ld -nostdlib -static build/test_coro.o build/libcoro.a -o build/test_coro
 ./build/test_coro
 ```
+
+## Documentation
+
+[Project documentation](https://asmrsh.github.io/coro/) is generated from the package manifest and assembly source. Run `asmr docs` to open the same reference locally.
