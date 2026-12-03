@@ -1,16 +1,13 @@
 # tests/test_coro.s — Verifies multi-coroutine alternating yield/resume,
 # bidirectional value passing, natural return, status transitions & destroy.
 
+.include "gas-macros/text.inc"
 .include "coro.inc"
 
 .section .rodata
-msg_ok:
-    .ascii "✓ coro test passed: 2 coroutines alternated yield/resume, passed args & values, returned cleanly, destroyed\n"
-.equ msg_ok_len, . - msg_ok
+gas_ascii_len msg_ok, "✓ coro test passed: 2 coroutines alternated yield/resume, passed args & values, returned cleanly, destroyed\n"
 
-msg_fail:
-    .ascii "✗ coro test FAILED\n"
-.equ msg_fail_len, . - msg_fail
+gas_ascii_len msg_fail, "✗ coro test FAILED\n"
 
 .section .text
 
