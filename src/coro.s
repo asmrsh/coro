@@ -13,11 +13,10 @@
 
 .include "gas-macros/equ.inc"
 .include "gas-macros/elf.inc"
+.include "gas-macros/mmap.inc"
 
 gas_enum CORO_, 0, READY, RUNNING, SUSPENDED, DEAD
-gas_equ CORO_, "DEFAULT_STACK, 65536", "SYS_MMAP, 9", "SYS_MUNMAP, 11"
-.equ CORO_PROT_RW,      3        # PROT_READ | PROT_WRITE
-.equ CORO_MAP_PRIV_ANON, 0x22    # MAP_PRIVATE | MAP_ANONYMOUS
+gas_equ CORO_, "DEFAULT_STACK, 65536", "SYS_MUNMAP, 11"
 .equ CORO_MIN_STACK,    8192
 
 .section .bss
@@ -78,15 +77,7 @@ coro_create:
     addq  $4095, %rbx
     andq  $-4096, %rbx
 
-    # mmap(NULL, stack_size, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0)
-    movq  $CORO_SYS_MMAP, %rax
-    xorq  %rdi, %rdi
-    movq  %rbx, %rsi
-    movq  $CORO_PROT_RW, %rdx
-    movq  $CORO_MAP_PRIV_ANON, %r10
-    movq  $-1, %r8
-    xorq  %r9, %r9
-    syscall
+    gas_mmap_rw %rbx
     cmpq  $-4095, %rax
     jae   .Lcc_fail
 
