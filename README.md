@@ -23,7 +23,7 @@ asmr build
 
 ```sh
 asmr build
-as -I include tests/test_coro.s -o build/test_coro.o
+as -I include -I .asmr/include tests/test_coro.s -o build/test_coro.o
 ld -nostdlib -static build/test_coro.o build/libcoro.a -o build/test_coro
 ./build/test_coro
 ```

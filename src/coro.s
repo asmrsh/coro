@@ -11,13 +11,10 @@
 #   +48 : arg         (initial user argument)
 #   +56 : prev_active (previous coro_current for nested coroutines)
 
-.equ CORO_READY,        0
-.equ CORO_RUNNING,      1
-.equ CORO_SUSPENDED,    2
-.equ CORO_DEAD,         3
-.equ CORO_DEFAULT_STACK, 65536
-.equ CORO_SYS_MMAP,     9
-.equ CORO_SYS_MUNMAP,   11
+.include "gas-macros/equ.inc"
+
+gas_enum CORO_, 0, READY, RUNNING, SUSPENDED, DEAD
+gas_equ CORO_, "DEFAULT_STACK, 65536", "SYS_MMAP, 9", "SYS_MUNMAP, 11"
 .equ CORO_PROT_RW,      3        # PROT_READ | PROT_WRITE
 .equ CORO_MAP_PRIV_ANON, 0x22    # MAP_PRIVATE | MAP_ANONYMOUS
 .equ CORO_MIN_STACK,    8192

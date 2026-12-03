@@ -12,3 +12,4 @@ repository = "https://github.com/asmrsh/coro"
 description = "Nanosecond-level stackful coroutine library in pure x86_64 Linux GAS assembly (zero libc)"
 
 [dependencies]
+gas-macros = "^0.1.2"

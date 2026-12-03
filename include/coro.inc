@@ -1,12 +1,11 @@
 .ifndef CORO_INC
 .equ CORO_INC, 1
 
+.include "gas-macros/equ.inc"
+
 # coro — Pure x86_64 Linux GAS stackful coroutine library (System V AMD64 ABI)
 # Status constants
-.equ CORO_READY,     0
-.equ CORO_RUNNING,   1
-.equ CORO_SUSPENDED, 2
-.equ CORO_DEAD,      3
+gas_enum CORO_, 0, READY, RUNNING, SUSPENDED, DEAD
 
 # Default stack size (64 KiB)
 .equ CORO_DEFAULT_STACK, 65536
