@@ -34,11 +34,9 @@ coro_current:
 # Only coro_create installs this trampoline. Keep both in one object.
 gas_comdat coro_create
 
-# ============================================================================
 # Internal trampoline entered on first coro_resume:
 #   %r12 = Coro* (pre-loaded in initial synthetic frame)
 #   %rax = first value passed to coro_resume
-# ============================================================================
 coro_trampoline:
     movq  48(%r12), %rdi        # arg
     movq  %rax, %rsi            # first resume value
@@ -54,9 +52,7 @@ coro_trampoline:
     coro_restore 8(%r12)
     ret                         # asff: allow
 
-# ============================================================================
 # coro_create(rdi=entry, rsi=arg, rdx=stack_size) -> rax = Coro* (or 0)
-# ============================================================================
 .globl coro_create
 coro_create:
     gas_push rbx, r12, r13
@@ -104,9 +100,9 @@ coro_create:
     movq  $0, 40(%rcx)          # rbx
     movq  $0, 32(%rcx)          # rbp
     movq  %rax, 24(%rcx)        # r12 = Coro*
-    movq  $0, 16(%rcx)          # r13
-    movq  $0, 8(%rcx)           # r14
-    movq  $0, 0(%rcx)           # r15
+    .irp slot, 16, 8, 0
+        movq  $0, \slot(%rcx)
+    .endr
     movq  %rcx, 0(%rax)         # coro_rsp
     movq  $0, 8(%rax)           # caller_rsp
 
@@ -118,9 +114,7 @@ coro_create:
     gas_pop r13, r12, rbx
     ret
 
-# ============================================================================
 # coro_resume(rdi=coro, rsi=val) -> rax = yielded value or final return value
-# ============================================================================
 gas_comdat coro_resume
 .globl coro_resume
 coro_resume:
@@ -143,9 +137,7 @@ coro_resume:
     xorq  %rax, %rax
     ret
 
-# ============================================================================
 # coro_yield(rdi=val) -> rax = value passed to next coro_resume
-# ============================================================================
 gas_comdat coro_yield
 .globl coro_yield
 coro_yield:
@@ -168,18 +160,14 @@ coro_yield:
     movq  %rdi, %rax
     ret
 
-# ============================================================================
 # coro_status(rdi=coro) -> rax = status
-# ============================================================================
 gas_comdat coro_status
 .globl coro_status
 coro_status:
     movq  32(%rdi), %rax
     ret
 
-# ============================================================================
 # coro_destroy(rdi=coro) -> rax = 0 on success
-# ============================================================================
 gas_comdat coro_destroy
 .globl coro_destroy
 coro_destroy:
