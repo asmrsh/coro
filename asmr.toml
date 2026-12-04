@@ -14,6 +14,7 @@ description = "Nanosecond-level stackful coroutine library in pure x86_64 Linux 
 [dependencies]
 
 [reuse]
+code_fingerprints = true
 constant_prefixes = ["CORO_"]
 split_local_sections = true
 bundle = true
