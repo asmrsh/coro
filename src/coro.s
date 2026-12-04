@@ -20,6 +20,12 @@
 
 .equ CORO_MIN_STACK,    8192
 
+# The incoming stack holds the saved callee registers and return address.
+.macro coro_restore stack
+    movq  \stack, %rsp         # asff: allow
+    gas_pop r15, r14, r13, r12, rbp, rbx  # asff: allow
+.endm
+
 .section .bss
 .align 8
 coro_current:
@@ -45,8 +51,7 @@ coro_trampoline:
     movq  $CORO_DEAD, 32(%r12)
     movq  56(%r12), %rcx
     movq  %rcx, coro_current(%rip)
-    movq  8(%r12), %rsp         # asff: allow
-    gas_pop r15, r14, r13, r12, rbp, rbx  # asff: allow
+    coro_restore 8(%r12)
     ret                         # asff: allow
 
 # ============================================================================
@@ -131,9 +136,7 @@ coro_resume:
 
     movq  %rsp, 8(%rdi)         # save caller_rsp
     movq  %rsi, %rax            # pass val in %rax across switch
-    movq  0(%rdi), %rsp         # asff: allow
-
-    gas_pop r15, r14, r13, r12, rbp, rbx
+    coro_restore 0(%rdi)
     ret
 
 .Lcr_dead:
@@ -158,9 +161,7 @@ coro_yield:
 
     movq  %rsp, 0(%rcx)         # save coro_rsp
     movq  %rdi, %rax            # return yield val in %rax to caller
-    movq  8(%rcx), %rsp         # asff: allow
-
-    gas_pop r15, r14, r13, r12, rbp, rbx
+    coro_restore 8(%rcx)
     ret
 
 .Lcy_none:
@@ -191,3 +192,5 @@ coro_destroy:
 .Lcd_ok:
     xorq  %rax, %rax
     ret
+
+.purgem coro_restore

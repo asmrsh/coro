@@ -13,6 +13,18 @@ gas_ascii_len msg_fail, "✗ coro test FAILED\n"
 
 .section .text
 
+.macro resume_expect handle, value, expected
+    movq  \handle, %rdi
+    .if \value
+        movq  $\value, %rsi
+    .else
+        xorq  %rsi, %rsi
+    .endif
+    call  coro_resume
+    cmpq  $\expected, %rax
+    jne   .Lfail
+.endm
+
 # Coroutine A: arg = base (100), receives resume values, yields base+1, base+10+v1, returns base+v2
 coro_worker_a:
     gas_push r12, r13
@@ -69,32 +81,16 @@ _start:
     jne   .Lfail
 
     # Step 1: resume A(5) -> expect 106
-    movq  %r12, %rdi
-    movq  $5, %rsi
-    call  coro_resume
-    cmpq  $106, %rax
-    jne   .Lfail
+    resume_expect %r12, 5, 106
 
     # Step 2: resume B(0) -> expect 400 (interleaved!)
-    movq  %r13, %rdi
-    xorq  %rsi, %rsi
-    call  coro_resume
-    cmpq  $400, %rax
-    jne   .Lfail
+    resume_expect %r13, 0, 400
 
     # Step 3: resume A(7) -> expect 117
-    movq  %r12, %rdi
-    movq  $7, %rsi
-    call  coro_resume
-    cmpq  $117, %rax
-    jne   .Lfail
+    resume_expect %r12, 7, 117
 
     # Step 4: resume B(23) -> natural return 423
-    movq  %r13, %rdi
-    movq  $23, %rsi
-    call  coro_resume
-    cmpq  $423, %rax
-    jne   .Lfail
+    resume_expect %r13, 23, 423
 
     # Verify B is DEAD
     movq  %r13, %rdi
@@ -103,11 +99,7 @@ _start:
     jne   .Lfail
 
     # Step 5: resume A(9) -> natural return 116
-    movq  %r12, %rdi
-    movq  $9, %rsi
-    call  coro_resume
-    cmpq  $116, %rax
-    jne   .Lfail
+    resume_expect %r12, 9, 116
 
     # Verify A is DEAD & resuming DEAD returns 0 safely
     movq  %r12, %rdi
