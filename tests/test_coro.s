@@ -1,8 +1,9 @@
 # tests/test_coro.s — Verifies multi-coroutine alternating yield/resume,
 # bidirectional value passing, natural return, status transitions & destroy.
 
-.include "gas-macros/stack.inc"
-.include "gas-macros/text.inc"
+.include "asmr-reuse/gas-macros/gas_push.inc"
+.include "asmr-reuse/gas-macros/gas_pop.inc"
+.include "asmr-reuse/gas-macros/gas_ascii_len.inc"
 .include "coro.inc"
 
 .section .rodata
