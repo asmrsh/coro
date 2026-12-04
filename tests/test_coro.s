@@ -1,6 +1,7 @@
 # tests/test_coro.s — Verifies multi-coroutine alternating yield/resume,
 # bidirectional value passing, natural return, status transitions & destroy.
 
+.include "gas-macros/stack.inc"
 .include "gas-macros/text.inc"
 .include "coro.inc"
 
@@ -13,8 +14,7 @@ gas_ascii_len msg_fail, "✗ coro test FAILED\n"
 
 # Coroutine A: arg = base (100), receives resume values, yields base+1, base+10+v1, returns base+v2
 coro_worker_a:
-    pushq %r12
-    pushq %r13
+    gas_push r12, r13
     movq  %rdi, %r12            # r12 = 100
     movq  %rsi, %r13            # r13 = first resume val (5)
 
@@ -27,8 +27,7 @@ coro_worker_a:
     # rax = 9
     addq  %rax, %r12            # final return = 116
     movq  %r12, %rax
-    popq  %r13
-    popq  %r12
+    gas_pop r13, r12
     ret
 
 # Coroutine B: arg = 200, yields 200*2=400, returns 400 + resume_val

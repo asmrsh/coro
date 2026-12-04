@@ -11,6 +11,7 @@
 #   +48 : arg         (initial user argument)
 #   +56 : prev_active (previous coro_current for nested coroutines)
 
+.include "gas-macros/stack.inc"
 .include "gas-macros/equ.inc"
 .include "gas-macros/elf.inc"
 .include "gas-macros/mmap.inc"
@@ -59,9 +60,7 @@ coro_trampoline:
 .gas_comdat coro_create
 .globl coro_create
 coro_create:
-    pushq %rbx
-    pushq %r12
-    pushq %r13
+    gas_push rbx, r12, r13
 
     movq  %rdi, %r12            # entry
     movq  %rsi, %r13            # arg
@@ -112,16 +111,12 @@ coro_create:
     movq  %rcx, 0(%rax)         # coro_rsp
     movq  $0, 8(%rax)           # caller_rsp
 
-    popq  %r13
-    popq  %r12
-    popq  %rbx
+    gas_pop r13, r12, rbx
     ret
 
 .Lcc_fail:
     xorq  %rax, %rax
-    popq  %r13
-    popq  %r12
-    popq  %rbx
+    gas_pop r13, r12, rbx
     ret
 
 # ============================================================================
@@ -133,12 +128,7 @@ coro_resume:
     cmpq  $CORO_DEAD, 32(%rdi)
     je    .Lcr_dead
 
-    pushq %rbx
-    pushq %rbp
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push rbx, rbp, r12, r13, r14, r15
 
     movq  coro_current(%rip), %rcx
     movq  %rcx, 56(%rdi)        # save prev_active
@@ -149,12 +139,7 @@ coro_resume:
     movq  %rsi, %rax            # pass val in %rax across switch
     movq  0(%rdi), %rsp         # asff: allow
 
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
-    popq  %rbp
-    popq  %rbx
+    gas_pop r15, r14, r13, r12, rbp, rbx
     ret
 
 .Lcr_dead:
@@ -171,12 +156,7 @@ coro_yield:
     testq %rcx, %rcx
     jz    .Lcy_none
 
-    pushq %rbx
-    pushq %rbp
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push rbx, rbp, r12, r13, r14, r15
 
     movq  $CORO_SUSPENDED, 32(%rcx)
     movq  56(%rcx), %rdx
@@ -186,12 +166,7 @@ coro_yield:
     movq  %rdi, %rax            # return yield val in %rax to caller
     movq  8(%rcx), %rsp         # asff: allow
 
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
-    popq  %rbp
-    popq  %rbx
+    gas_pop r15, r14, r13, r12, rbp, rbx
     ret
 
 .Lcy_none:
