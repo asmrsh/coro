@@ -21,6 +21,7 @@
 .equ CORO_MIN_STACK,    8192
 
 # The incoming stack holds the saved callee registers and return address.
+# The following ret resumes the other context, whose frame is separate.
 .macro coro_restore stack
     movq  \stack, %rsp         # asff: allow
     gas_pop r15, r14, r13, r12, rbp, rbx  # asff: allow
@@ -131,7 +132,7 @@ coro_resume:
     movq  %rsp, 8(%rdi)         # save caller_rsp
     movq  %rsi, %rax            # pass val in %rax across switch
     coro_restore 0(%rdi)
-    ret
+    ret                         # asff: allow
 
 .Lcr_dead:
     xorq  %rax, %rax
@@ -154,7 +155,7 @@ coro_yield:
     movq  %rsp, 0(%rcx)         # save coro_rsp
     movq  %rdi, %rax            # return yield val in %rax to caller
     coro_restore 8(%rcx)
-    ret
+    ret                         # asff: allow
 
 .Lcy_none:
     movq  %rdi, %rax

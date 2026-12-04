@@ -27,6 +27,13 @@ gas_ascii_len msg_fail, "✗ coro test FAILED\n"
     jne   .Lfail
 .endm
 
+.macro expect_status handle, status
+    movq  \handle, %rdi
+    call  coro_status
+    cmpq  $\status, %rax
+    jne   .Lfail
+.endm
+
 # Coroutine A: arg = base (100), receives resume values, yields base+1, base+10+v1, returns base+v2
 coro_worker_a:
     gas_push r12, r13
@@ -77,10 +84,7 @@ _start:
     movq  %rax, %r13            # coro B
 
     # Check initial READY status
-    movq  %r12, %rdi
-    call  coro_status
-    cmpq  $CORO_READY, %rax
-    jne   .Lfail
+    expect_status %r12, CORO_READY
 
     # Step 1: resume A(5) -> expect 106
     resume_expect %r12, 5, 106
@@ -95,34 +99,25 @@ _start:
     resume_expect %r13, 23, 423
 
     # Verify B is DEAD
-    movq  %r13, %rdi
-    call  coro_status
-    cmpq  $CORO_DEAD, %rax
-    jne   .Lfail
+    expect_status %r13, CORO_DEAD
 
     # Step 5: resume A(9) -> natural return 116
     resume_expect %r12, 9, 116
 
     # Verify A is DEAD & resuming DEAD returns 0 safely
-    movq  %r12, %rdi
-    call  coro_status
-    cmpq  $CORO_DEAD, %rax
-    jne   .Lfail
+    expect_status %r12, CORO_DEAD
     movq  %r12, %rdi
     movq  $99, %rsi
     call  coro_resume
     testq %rax, %rax
     jnz   .Lfail
 
-    # Destroy both coroutines (munmap)
-    movq  %r12, %rdi
-    call  coro_destroy
-    testq %rax, %rax
-    jnz   .Lfail
-    movq  %r13, %rdi
-    call  coro_destroy
-    testq %rax, %rax
-    jnz   .Lfail
+    .irp handle, r12, r13
+        movq  %\handle, %rdi
+        call  coro_destroy
+        testq %rax, %rax
+        jnz   .Lfail
+    .endr
 
     # Print success & exit 0
     std_write $1, msg_ok, $msg_ok_len
