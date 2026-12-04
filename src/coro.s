@@ -16,8 +16,8 @@
 .include "asmr-reuse/gas-macros/gas_pop.inc"
 .include "asmr-reuse/gas-macros/gas_comdat.inc"
 .include "asmr-reuse/gas-macros/gas_mmap_rw.inc"
+.include "linux/syscall.inc"
 
-.equ CORO_SYS_MUNMAP,   11
 .equ CORO_MIN_STACK,    8192
 
 .section .bss
@@ -186,8 +186,7 @@ coro_destroy:
     jz    .Lcd_ok
     movq  24(%rdi), %rsi        # stack_size
     movq  16(%rdi), %rdi        # stack_base
-    movq  $CORO_SYS_MUNMAP, %rax
-    syscall
+    linux_syscall0 $LINUX_MUNMAP
     ret
 .Lcd_ok:
     xorq  %rax, %rax

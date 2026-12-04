@@ -17,3 +17,6 @@ description = "Nanosecond-level stackful coroutine library in pure x86_64 Linux 
 constant_prefixes = ["CORO_"]
 split_local_sections = true
 bundle = true
+
+[reuse.includes]
+"linux/syscall.inc" = ["LINUX_MUNMAP", "linux_syscall0"]
