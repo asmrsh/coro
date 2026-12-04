@@ -24,7 +24,8 @@ gas_equ CORO_, "DEFAULT_STACK, 65536", "SYS_MUNMAP, 11"
 coro_current:
     .space 8
 
-.section .text
+# Only coro_create installs this trampoline. Keep both in one object.
+.gas_comdat coro_create
 
 # ============================================================================
 # Internal trampoline entered on first coro_resume:
